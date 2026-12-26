@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Exam Master" />
+  <title>Exam Master - Test Series & CBT</title>
+  <style>
+    :root {
+      --primary: #0b5ed7;
+      --primary-dark: #084298;
+      --accent: #00b894;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 78px; }
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.2px; }
+    .exam-pill {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Onboarding & Exam Selection */
+    .hero { text-align: center; padding: 20px 10px; }
+    .hero-icon { font-size: 2.6rem; margin-bottom: 8px; }
+    .hero h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .hero p { font-size: 0.88rem; color: var(--muted); }
+    .exam-select-grid { display: grid; gap: 10px; margin: 14px 0; }
+    .exam-opt {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px; border-radius: 12px; border: 2px solid var(--border);
+      background: #fff; cursor: pointer; text-align: left;
+    }
+    .exam-opt.active { border-color: var(--primary); background: #eff6ff; }
+    .exam-opt .ico { font-size: 1.6rem; }
+    .exam-opt h3 { font-size: 0.96rem; margin-bottom: 2px; }
+    .exam-opt p { font-size: 0.78rem; color: var(--muted); }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.92rem; background: #fff;
+    }
+
+    /* Home Banner & Tests */
+    .pass-banner {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pass-banner h3 { font-size: 1rem; color: #fbbf24; margin-bottom: 3px; }
+    .pass-banner p { font-size: 0.78rem; color: #cbd5e1; }
+
+    .section-title { font-size: 0.98rem; font-weight: 800; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .test-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .test-meta h4 { font-size: 0.94rem; margin-bottom: 4px; }
+    .test-meta p { font-size: 0.76rem; color: var(--muted); }
+    .tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; margin-bottom: 5px;
+    }
+    .tag-free { background: #dcfce7; color: #166534; }
+    .tag-paid { background: #fef3c7; color: #92400e; }
+
+    /* CBT Test Engine */
+    .test-topbar {
+      background: #fff; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 10px; font-weight: 700; font-size: 0.88rem;
+    }
+    .timer { color: var(--red); font-variant-numeric: tabular-nums; font-size: 1rem; }
+    .q-text { font-size: 1rem; font-weight: 600; line-height: 1.45; margin-bottom: 14px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fff; margin-bottom: 8px;
+      font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    }
+    .opt-btn.selected { border-color: var(--primary); background: #eff6ff; font-weight: 700; color: var(--primary-dark); }
+    .opt-lbl {
+      min-width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700;
+    }
+    .opt-btn.selected .opt-lbl { background: var(--primary); color: #fff; }
+    .cbt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .palette-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .p-num {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: #fff;
+    }
+    .p-num.answered { background: var(--green); color: #fff; border-color: var(--green); }
+    .p-num.not-answered { background: var(--red); color: #fff; border-color: var(--red); }
+    .p-num.review { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .p-num.current { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); padding: 12px; border-radius: 10px; text-align: center; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 200;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.7rem; font-weight: 600; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer; padding: 2px 12px;
+    }
+    .nav-item .ni { font-size: 1.25rem; }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<header id="appHeader" class="hidden">
+  <div class="brand">
+    <span>🎓</span>
+    <h1>Exam Master</h1>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <button class="exam-pill" id="headerExamBtn" onclick="openExamSelect()">Gujarat Police ▾</button>
+    <button class="exam-pill" id="langToggle" onclick="toggleLang()">ગુજરાતી</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. EXAM SELECTION SCREEN (First Open) -->
+  <div id="examSelectScreen">
+    <div class="hero">
+      <div class="hero-icon">🎓</div>
+      <h2>Welcome to Exam Master</h2>
+      <p>Aap kis government exam ki taiyari kar rahe hain?</p>
+    </div>
+    <div class="exam-select-grid" id="examChoiceGrid"></div>
+    <button class="btn btn-primary" onclick="confirmExamSelection()">Continue →</button>
+  </div>
+
+  <!-- 2. PHONE OTP LOGIN SCREEN -->
+  <div id="loginScreen" class="hidden">
+    <div class="card" style="margin-top:20px;">
+      <div class="hero" style="padding:10px 0;">
+        <div class="hero-icon">📱</div>
+        <h2>Login to Exam Master</h2>
+        <p>Apna mobile number daal kar OTP se login karein</p>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number (+91)</label>
+        <input type="tel" id="phoneInput" maxlength="10" placeholder="Enter 10-digit mobile number" />
+      </div>
+      <div id="otpBox" class="hidden">
+        <div class="form-group">
+          <label>Enter OTP <span style="color:var(--green)">(Demo OTP: 1234)</span></label>
+          <input type="number" id="otpInput" maxlength="4" placeholder="Enter 4-digit OTP" />
+        </div>
+        <button class="btn btn-accent" onclick="verifyOTP()">Verify OTP & Start</button>
+      </div>
+      <button class="btn btn-primary" id="sendOtpBtn" onclick="sendOTP()">Send OTP</button>
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="skipLogin()">Skip for Now (Guest)</button>
+    </div>
+  </div>
+
+  <!-- 3. HOME / TESTS SCREEN -->
+  <div id="homeScreen" class="hidden">
+    <div class="pass-banner" id="passBanner">
+      <div>
+        <h3>👑 Exam Master Pass</h3>
+        <p>Saare Paid Mock Tests unlock karein sirf ₹49 mein!</p>
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="switchTab('pass')">Unlock</button>
+    </div>
+
+    <div class="section-title">
+      <span id="activeExamTitle">Mock Tests</span>
+      <span style="font-size:0.74rem;color:var(--muted);" id="passStatusText">Free Plan</span>
+    </div>
+    <div id="testListContainer"></div>
+  </div>
+
+  <!-- 4. PASS (PAID UNLOCK) SCREEN -->
+  <div id="passScreen" class="hidden">
+    <div class="card" style="text-align:center; background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff;">
+      <div style="font-size:2.4rem;">👑</div>
+      <h2 style="color:#fbbf24;margin:6px 0;">Exam Master Pro Pass</h2>
+      <p style="font-size:0.84rem;color:#cbd5e1;margin-bottom:14px;">Unlock all Paid Mock Tests, Full-Length CBT Papers & Detailed Solutions</p>
+      <div style="font-size:2rem;font-weight:900;margin-bottom:4px;">₹49 <span style="font-size:0.85rem;font-weight:400;color:#94a3b8;">/ 6 Months</span></div>
+      <p style="font-size:0.74rem;color:#94a3b8;margin-bottom:14px;">(Demo Mode: Razorpay / UPI connect hone ke baad real payment lagega)</p>
+      <button class="btn btn-gold" id="buyPassBtn" onclick="unlockProPass()">⚡ Unlock All Tests Now</button>
+    </div>
+  </div>
+
+  <!-- 5. PROFILE & ADMIN SCREEN -->
+  <div id="profileScreen" class="hidden">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:48px;height:48px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👤</div>
+        <div>
+          <h3 id="profName">Guest Student</h3>
+          <p style="font-size:0.8rem;color:var(--muted);" id="profPhone">Not logged in</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="openExamSelect()">Change Exam</button>
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="openAdmin()">⚙️ Admin Panel</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="logout()">Logout / Reset Login</button>
+  </div>
+
+  <!-- 6. ADMIN PANEL (Add Custom Tests / Questions) -->
+  <div id="adminScreen" class="hidden">
+    <div class="card">
+      <h2 style="font-size:1.05rem;margin-bottom:10px;">⚙️ Admin Panel — Add Question</h2>
+      <div class="form-group">
+        <label>Select Exam</label>
+        <select id="admExam">
+          <option value="guj_police">Gujarat Police (LRD / PSI)</option>
+          <option value="rrb_ntpc">RRB NTPC UG (CBT-1)</option>
+          <option value="ssc_chsl">SSC CHSL (Tier-1)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Test Type (Free / Paid)</label>
+        <select id="admType">
+          <option value="free">Free Test</option>
+          <option value="paid">Paid Test (Locked 🔒)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Question (English)</label><textarea id="admQEn" rows="2" placeholder="Enter question..."></textarea></div>
+      <div class="form-group"><label>Question (Gujarati)</label><textarea id="admQGu" rows="2" placeholder="ગુજરાતીમાં પ્રશ્ન લખો..."></textarea></div>
+      <div class="form-group"><label>Option A</label><input id="admA" /></div>
+      <div class="form-group"><label>Option B</label><input id="admB" /></div>
+      <div class="form-group"><label>Option C</label><input id="admC" /></div>
+      <div class="form-group"><label>Option D</label><input id="admD" /></div>
+      <div class="form-group">
+        <label>Correct Option</label>
+        <select id="admAns">
+          <option value="0">Option A</option><option value="1">Option B</option>
+          <option value="2">Option C</option><option value="3">Option D</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Explanation</label><input id="admExp" placeholder="Short solution..." /></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-accent" onclick="saveNewQuestion()">Save Question</button>
+        <button class="btn btn-outline" onclick="switchTab('profile')">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. LIVE CBT TEST SCREEN -->
+  <div id="cbtScreen" class="hidden">
+    <div class="test-topbar">
+      <span id="cbtTitle">Mock Test</span>
+      <span class="timer" id="cbtTimer">10:00</span>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px;">
+        <span id="cbtCounter">Q 1 / 5</span>
+        <span>+1.00 | -0.33</span>
+      </div>
+      <div class="q-text" id="cbtQText"></div>
+      <div id="cbtOptions"></div>
+    </div>
+    <div class="cbt-actions">
+      <button class="btn btn-purple btn-sm" onclick="markReview()">Mark for Review</button>
+      <button class="btn btn-outline btn-sm" onclick="clearResp()">Clear Response</button>
+      <button class="btn btn-primary btn-sm" onclick="saveNext()">Save & Next</button>
+      <button class="btn btn-accent btn-sm" onclick="submitCBT()">Submit Test</button>
+    </div>
+    <div class="card">
+      <strong style="font-size:0.84rem;">Question Palette</strong>
+      <div class="palette-grid" id="cbtPalette"></div>
+    </div>
+  </div>
+
+  <!-- 8. RESULT SCREEN -->
+  <div id="resultScreen" class="hidden">
+    <div class="card" style="text-align:center;">
+      <h2>📊 Test Analysis</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="resScore">0</div><div class="stat-lbl">Final Score</div></div>
+        <div class="stat-box"><div class="stat-val" id="resAcc">0%</div><div class="stat-lbl">Accuracy</div></div>
+        <div class="stat-box"><div class="stat-val" id="resCorrect" style="color:var(--green)">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-val" id="resWrong" style="color:var(--red)">0</div><div class="stat-lbl">Wrong</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="switchTab('home')">Back to Tests</button>
+    </div>
+    <div id="solutionsBox"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav hidden" id="bottomNav">
+  <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="ni">🏠</span>Home</button>
+  <button class="nav-item" data-tab="tests" onclick="switchTab('home')"><span class="ni">📝</span>Tests</button>
+  <button class="nav-item" data-tab="pass" onclick="switchTab('pass')"><span class="ni">👑</span>Pass</button>
+  <button class="nav-item" data-tab="profile" onclick="switchTab('profile')"><span class="ni">👤</span>Profile</button>
+</nav>
+
+<script>
+  const EXAM_CATALOG = [
+    { id: "guj_police", name: "Gujarat Police (LRD / PSI)", desc: "Constitution, Law, GK & Reasoning", icon: "👮" },
+    { id: "rrb_ntpc", name: "RRB NTPC UG (CBT-1)", desc: "GA, Mathematics & Reasoning", icon: "🚆" },
+    { id: "ssc_chsl", name: "SSC CHSL (Tier-1)", desc: "English, Quant, GK & Reasoning", icon: "🏛️" }
+  ];
+
+  const DEFAULT_TESTS = [
+    {
+      id: "gp_free_1", examId: "guj_police", title: "Gujarat Police Free Mock Test #1", type: "free", duration: 10,
+      questions: [
+        { en: "Which article deals with Right to Equality?", gu: "ભારતીય બંધારણનો કયો અનુચ્છેદ સમાનતાના અધિકાર સાથે સંબંધિત છે?", opts: ["Article 12", "Article 14", "Article 21", "Article 32"], ans: 1, exp: "Article 14 guarantees equality before the law." },
+        { en: "Where is Gujarat Police Headquarters located?", gu: "ગુજરાત પોલીસનું વડું મથક ક્યાં આવેલું છે?", opts: ["Ahmedabad", "Surat", "Gandhinagar", "Vadodara"], ans: 2, exp: "Police Bhavan is located in Gandhinagar." }
+      ]
+    },
+    {
+      id: "gp_paid_1", examId: "guj_police", title: "Gujarat Police Full Mock (Pro) #1", type: "paid", duration: 15,
+      questions: [
+        { en: "Who was the first Chief Minister of Gujarat?", gu: "ગુજરાતના પ્રથમ મુખ્યમંત્રી કોણ હતા?", opts: ["Balwantrai Mehta", "Jivraj Mehta", "Hitendra Desai", "Chimanbhai Patel"], ans: 1, exp: "Dr. Jivraj Narayan Mehta was the first CM of Gujarat (1960)." }
+      ]
+    },
+    {
+      id: "rrb_free_1", examId: "rrb_ntpc", title: "RRB NTPC CBT-1 Free Mock #1", type: "free", duration: 10,
+      questions: [
+        { en: "What is the SI unit of Force?", gu: "બળ (Force) નો SI એકમ કયો છે?", opts: ["Joule", "Watt", "Newton", "Pascal"], ans: 2, exp: "SI unit of force is Newton (N)." },
+        { en: "A train runs at 72 km/h. What is its speed in m/s?", gu: "એક ટ્રેન 72 km/h ની ઝડપે દોડે, તો m/s માં ઝડપ કેટલી થાય?", opts: ["15 m/s", "20 m/s", "25 m/s", "18 m/s"], ans: 1, exp: "72 × (5/18) = 20 m/s." }
+      ]
+    },
+    {
+      id: "rrb_paid_1", examId: "rrb_ntpc", title: "RRB NTPC Tough Shift Mock (Pro)", type: "paid", duration: 15,
+      questions: [
+        { en: "Who is known as the Father of Indian Railways?", gu: "ભારતીય રેલવેના પિતા તરીકે કોણ ઓળખાય છે?", opts: ["Lord Curzon", "Lord Dalhousie", "Lord Ripon", "Lord Canning"], ans: 1, exp: "Lord Dalhousie introduced railways in India in 1853." }
+      ]
+    },
+    {
+      id: "ssc_free_1", examId: "ssc_chsl", title: "SSC CHSL Tier-1 Free Mock #1", type: "free", duration: 10,
+      questions: [
+        { en: "What is the capital of India?", gu: "ભારતની રાજધાની કઈ છે?", opts: ["Mumbai", "Kolkata", "New Delhi", "Chennai"], ans: 2, exp: "New Delhi is the capital of India." }
+      ]
+    }
+  ];
+
+  let state = JSON.parse(localStorage.getItem("em_v2_state")) || {
+    selectedExam: "guj_police",
+    onboarded: false,
+    userPhone: null,
+    isPro: false
+  };
+  let tests = JSON.parse(localStorage.getItem("em_v2_tests")) || DEFAULT_TESTS;
+  let lang = "en";
+  let curTest = null, qIdx = 0, answers = {}, visited = {}, review = {}, timerInt = null, timeLeft = 0;
+
+  function saveState() { localStorage.setItem("em_v2_state", JSON.stringify(state)); }
+  function saveTests() { localStorage.setItem("em_v2_tests", JSON.stringify(tests)); }
+
+  function hideAll() {
+    ["examSelectScreen","loginScreen","homeScreen","passScreen","profileScreen","adminScreen","cbtScreen","resultScreen"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  function init() {
+    if (!state.onboarded) openExamSelect();
+    else if (!state.userPhone) openLogin();
+    else switchTab("home");
+  }
+
+  function openExamSelect() {
+    hideAll();
+    document.getElementById("appHeader").classList.add("hidden");
+    document.getElementById("bottomNav").classList.add("hidden");
+    document.getElementById("examSelectScreen").classList.remove("hidden");
+    document.getElementById("examChoiceGrid").innerHTML = EXAM_CATALOG.map(ex => `
+      <div class="exam-opt ${state.selectedExam === ex.id ? 'active' : ''}" onclick="pickExam('${ex.id}')">
+        <span class="ico">${ex.icon}</span>
+        <div><h3>${ex.name}</h3><p>${ex.desc}</p></div>
+      </div>
+    `).join("");
+  }
+  function pickExam(id) { state.selectedExam = id; saveState(); openExamSelect(); }
+  function confirmExamSelection() {
+    state.onboarded = true; saveState();
+    if (!state.userPhone) openLogin(); else switchTab("home");
+  }
+
+  function openLogin() {
+    hideAll();
+    document.getElementById("appHeader").classList.add("hidden");
+    document.getElementById("bottomNav").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+  function sendOTP() {
+    const p = document.getElementById("phoneInput").value.trim();
+    if (p.length !== 10) return alert("Please enter a valid 10-digit mobile number.");
+    document.getElementById("otpBox").classList.remove("hidden");
+    document.getElementById("sendOtpBtn").classList.add("hidden");
+    alert("Demo OTP sent: 1234");
+  }
+  function verifyOTP() {
+    const otp = document.getElementById("otpInput").value.trim();
+    if (otp !== "1234") return alert("Invalid OTP! Use demo OTP: 1234");
+    state.userPhone = "+91 " + document.getElementById("phoneInput").value.trim();
+    saveState();
+    switchTab("home");
+  }
+  function skipLogin() { state.userPhone = "Guest"; saveState(); switchTab("home"); }
+  function logout() { state.userPhone = null; saveState(); openLogin(); }
+
+  function toggleLang() {
+    lang = lang === "en" ? "gu" : "en";
+    document.getElementById("langToggle").innerText = lang === "en" ? "ગુજરાતી" : "English";
+    if (!document.getElementById("cbtScreen").classList.contains("hidden")) renderQuestion();
+  }
+
+  function switchTab(tab) {
+    clearInterval(timerInt);
+    hideAll();
+    document.getElementById("appHeader").classList.remove("hidden");
+    document.getElementById("bottomNav").classList.remove("hidden");
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+
+    const ex = EXAM_CATALOG.find(e => e.id === state.selectedExam);
+    document.getElementById("headerExamBtn").innerText = ex.name.split(" ")[0] + " " + ex.name.split(" ")[1] + " ▾";
+
+    if (tab === "home") {
+      document.getElementById("homeScreen").classList.remove("hidden");
+      document.getElementById("activeExamTitle").innerText = ex.name + " Tests";
+      document.getElementById("passStatusText").innerText = state.isPro ? "👑 Pro Active" : "Free Plan";
+      document.getElementById("passBanner").classList.toggle("hidden", state.isPro);
+      renderTestList();
+    } else if (tab === "pass") {
+      document.getElementById("passScreen").classList.remove("hidden");
+      document.getElementById("buyPassBtn").innerText = state.isPro ? "✅ Pro Pass Activated" : "⚡ Unlock All Tests Now";
+    } else if (tab === "profile") {
+      document.getElementById("profileScreen").classList.remove("hidden");
+      document.getElementById("profName").innerText = state.userPhone === "Guest" ? "Guest Student" : "Exam Master Student";
+      document.getElementById("profPhone").innerText = state.userPhone || "Not logged in";
+    }
+  }
+
+  function renderTestList() {
+    const list = tests.filter(t => t.examId === state.selectedExam);
+    document.getElementById("testListContainer").innerHTML = list.map(t => {
+      const locked = (t.type === "paid" && !state.isPro);
+      return `
+        <div class="test-item">
+          <div class="test-meta">
+            <span class="tag ${t.type === 'free' ? 'tag-free' : 'tag-paid'}">${t.type === 'free' ? 'FREE' : (locked ? 'LOCKED 🔒' : 'PRO UNLOCKED')}</span>
+            <h4>${t.title}</h4>
+            <p>${t.questions.length} Qs • ${t.duration} Min • +1 / -0.33</p>
+          </div>
+          <button class="btn ${locked ? 'btn-gold' : 'btn-primary'} btn-sm" onclick="${locked ? "switchTab('pass')" : `startCBT('${t.id}')`}">
+            ${locked ? 'Unlock' : 'Start'}
+          </button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function unlockProPass() {
+    state.isPro = true; saveState();
+    alert("🎉 Pro Pass Unlocked (Demo)! Saare Paid Tests ab open hain.");
+    switchTab("home");
+  }
+
+  function openAdmin() { hideAll(); document.getElementById("adminScreen").classList.remove("hidden"); }
+
+  function saveNewQuestion() {
+    const examId = document.getElementById("admExam").value;
+    const type = document.getElementById("admType").value;
+    const en = document.getElementById("admQEn").value.trim();
+    const gu = document.getElementById("admQGu").value.trim();
+    const A = document.getElementById("admA").value.trim();
+    const B = document.getElementById("admB").value.trim();
+    const C = document.getElementById("admC").value.trim();
+    const D = document.getElementById("admD").value.trim();
+    const ans = parseInt(document.getElementById("admAns").value);
+    const exp = document.getElementById("admExp").value.trim();
+    if ((!en && !gu) || !A || !B || !C || !D) return alert("Question aur 4 options bharna zaroori hai!");
+
+    let target = tests.find(t => t.examId === examId && t.type === type);
+    if (!target) {
+      target = { id: examId + "_" + type + "_" + Date.now(), examId, title: `${examId.toUpperCase()} (${type.toUpperCase()})`, type, duration: 10, questions: [] };
+      tests.push(target);
+    }
+    target.questions.push({ en: en || gu, gu: gu || en, opts: [A, B, C, D], ans, exp });
+    saveTests();
+    alert("Question successfully saved!");
+    ["admQEn","admQGu","admA","admB","admC","admD","admExp"].forEach(i => document.getElementById(i).value = "");
+  }
+
+  function startCBT(id) {
+    curTest = tests.find(t => t.id === id);
+    qIdx = 0; answers = {}; visited = { 0: true }; review = {};
+    timeLeft = curTest.duration * 60;
+    hideAll();
+    document.getElementById("bottomNav").classList.add("hidden");
+    document.getElementById("cbtScreen").classList.remove("hidden");
+    document.getElementById("cbtTitle").innerText = curTest.title;
+    renderQuestion();
+    clearInterval(timerInt);
+    timerInt = setInterval(() => {
+      timeLeft--;
+      const m = String(Math.floor(timeLeft/60)).padStart(2,"0");
+      const s = String(timeLeft%60).padStart(2,"0");
+      document.getElementById("cbtTimer").innerText = `${m}:${s}`;
+      if (timeLeft <= 0) submitCBT();
+    }, 1000);
+  }
+
+  function renderQuestion() {
+    const q = curTest.questions[qIdx];
+    visited[qIdx] = true;
+    document.getElementById("cbtCounter").innerText = `Q ${qIdx+1} / ${curTest.questions.length}`;
+    document.getElementById("cbtQText").innerText = (lang === "gu" && q.gu) ? q.gu : q.en;
+    const lbls = ["A","B","C","D"];
+    document.getElementById("cbtOptions").innerHTML = q.opts.map((o,i) => `
+      <button class="opt-btn ${answers[qIdx]===i?'selected':''}" onclick="answers[${qIdx}]=${i};renderQuestion()">
+        <span class="opt-lbl">${lbls[i]}</span><span>${o}</span>
+      </button>
+    `).join("");
+    document.getElementById("cbtPalette").innerHTML = curTest.questions.map((_,i) => {
+      let cls = "p-num";
+      if (review[i]) cls += " review";
+      else if (answers[i] !== undefined) cls += " answered";
+      else if (visited[i]) cls += " not-answered";
+      if (i === qIdx) cls += " current";
+      return `<div class="${cls}" onclick="qIdx=${i};renderQuestion()">${i+1}</div>`;
+    }).join("");
+  }
+
+  function clearResp() { delete answers[qIdx]; renderQuestion(); }
+  function markReview() { review[qIdx] = true; if (qIdx < curTest.questions.length-1) qIdx++; renderQuestion(); }
+  function saveNext() { delete review[qIdx]; if (qIdx < curTest.questions.length-1) qIdx++; renderQuestion(); }
+
+  function submitCBT() {
+    clearInterval(timerInt);
+    let c = 0, w = 0;
+    const sol = curTest.questions.map((q,i) => {
+      const u = answers[i], ok = u === q.ans;
+      if (u !== undefined) ok ? c++ : w++;
+      return `
+        <div class="card">
+          <div style="font-size:0.78rem;font-weight:700;margin-bottom:4px;">Q${i+1} • ${u===undefined?'Skipped':(ok?'✅ Correct':'❌ Wrong')}</div>
+          <div style="font-weight:600;margin-bottom:6px;">${(lang==='gu'&&q.gu)?q.gu:q.en}</div>
+          <div style="font-size:0.84rem;"><b>Answer:</b> ${q.opts[q.ans]}</div>
+          ${q.exp ? `<div style="background:#eff6ff;padding:8px;border-radius:8px;font-size:0.82rem;margin-top:6px;color:#1e3a8a;">💡 ${q.exp}</div>` : ''}
+        </div>
+      `;
+    }).join("");
+    const score = (c*1) - (w*0.33);
+    const acc = (c+w) ? Math.round((c/(c+w))*100) : 0;
+    document.getElementById("resScore").innerText = score.toFixed(2);
+    document.getElementById("resAcc").innerText = acc + "%";
+    document.getElementById("resCorrect").innerText = c;
+    document.getElementById("resWrong").innerText = w;
+    document.getElementById("solutionsBox").innerHTML = sol;
+    hideAll();
+    document.getElementById("resultScreen").classList.remove("hidden");
+  }
+
+  init();
+</script>
+</body>
+</html>
